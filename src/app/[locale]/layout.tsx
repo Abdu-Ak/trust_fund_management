@@ -15,14 +15,10 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
-      <body>
-        <NextIntlClientProvider messages={messages} locale={locale}>
-          <ReactQueryProvider>
-            <AuthProvider>{children}</AuthProvider>
-          </ReactQueryProvider>
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <NextIntlClientProvider messages={messages} locale={locale}>
+      <ReactQueryProvider>
+        <AuthProvider>{children}</AuthProvider>
+      </ReactQueryProvider>
+    </NextIntlClientProvider>
   );
 }

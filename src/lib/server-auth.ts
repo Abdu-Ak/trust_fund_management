@@ -6,7 +6,7 @@ import type { UserRole, AuthUser } from "./auth";
 
 /**
  * Server-side session check for use in Server Components and Layouts.
- * Unlike middleware (Edge Runtime), this runs in full Node.js environment
+ * Unlike proxy (renamed from middleware), this runs in full Node.js environment
  * and can use the full Appwrite SDK to validate sessions.
  */
 export async function requireAuth(locale: string = "en"): Promise<AuthUser> {
