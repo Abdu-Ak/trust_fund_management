@@ -15,6 +15,7 @@ import {
 import { Card, CardContent, Input, Skeleton, Tabs, Tab } from "@heroui/react";
 import { Plus, Search, Eye, Edit, Trash2 } from "lucide-react";
 import { ConfirmDeleteModal } from "@/components/common/ConfirmDeleteModal";
+import { DataTable, Column } from "@/components/common/DataTable";
 
 export default function CanteenPage() {
   const t = useTranslations("canteen");
@@ -177,104 +178,113 @@ export default function CanteenPage() {
 
       {/* Desktop Table View */}
       <div className="hidden md:block">
-        <Card className="bg-white border border-slate-200 rounded-lg shadow-2xs overflow-hidden">
+        <Card className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden hidden md:block">
           <CardContent className="p-0">
-            {isLoading ? (
-              <div className="p-6 space-y-3">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Skeleton
-                    key={i}
-                    className="h-10 w-full rounded-md bg-slate-100"
-                  />
-                ))}
-              </div>
-            ) : filtered.length === 0 ? (
-              <div className="p-12 text-center text-slate-400 text-xs font-medium">
-                No matching transactions found.
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
-                    <tr>
-                      <th className="p-3.5">{t("date")}</th>
-                      <th className="p-3.5">{t("type")}</th>
-                      <th className="p-3.5">{t("category")}</th>
-                      <th className="p-3.5">{t("description")}</th>
-                      <th className="p-3.5 text-right">
-                        {t("promisedAmount")}
-                      </th>
-                      <th className="p-3.5 text-right">{t("givenAmount")}</th>
-                      <th className="p-3.5 text-center">{t("status")}</th>
-                      <th className="p-3.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filtered.map((tx) => (
-                      <tr
-                        key={tx.$id}
-                        className="hover:bg-slate-50/80 transition-colors"
+            <DataTable
+              columns={[
+                {
+                  key: "date",
+                  header: t("date"),
+                  render: (tx) => (
+                    <span className="font-mono text-slate-500">{tx.date}</span>
+                  ),
+                },
+                {
+                  key: "type",
+                  header: t("type"),
+                  render: (tx) => (
+                    <span
+                      className={`inline-flex items-center text-[10px] uppercase font-bold px-2.5 py-1 rounded-full ${
+                        tx.type === "income"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                          : "bg-amber-50 text-amber-700 border border-amber-200/60"
+                      }`}
+                    >
+                      {tx.type}
+                    </span>
+                  ),
+                },
+                {
+                  key: "category",
+                  header: t("category"),
+                  render: (tx) => (
+                    <span className="font-semibold text-slate-900">
+                      {getCategoryLabel(tx.category, locale)}
+                    </span>
+                  ),
+                },
+                {
+                  key: "description",
+                  header: t("description"),
+                  render: (tx) => (
+                    <span className="text-slate-500 max-w-xs truncate block">
+                      {tx.description || "-"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "promised_amount",
+                  header: t("promisedAmount"),
+                  align: "right",
+                  render: (tx) => (
+                    <span className="font-mono text-slate-600">
+                      ₹{tx.promised_amount?.toLocaleString("en-IN") || 0}
+                    </span>
+                  ),
+                },
+                {
+                  key: "given_amount",
+                  header: t("givenAmount"),
+                  align: "right",
+                  render: (tx) => (
+                    <span className="font-mono font-bold text-slate-900">
+                      ₹{tx.given_amount?.toLocaleString("en-IN") || 0}
+                    </span>
+                  ),
+                },
+                {
+                  key: "status",
+                  header: t("status"),
+                  align: "center",
+                  render: (tx) => getStatusChip(tx.status),
+                },
+                {
+                  key: "actions",
+                  header: "Actions",
+                  align: "right",
+                  render: (tx) => (
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Link href={`/${locale}/canteen/${tx.$id}`}>
+                        <button className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors flex items-center gap-1 cursor-pointer">
+                          <Eye className="w-3 h-3" />
+                          <span>View</span>
+                        </button>
+                      </Link>
+                      <Link href={`/${locale}/canteen/${tx.$id}/edit`}>
+                        <button className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors flex items-center gap-1 cursor-pointer">
+                          <Edit className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+                      </Link>
+                      <button
+                        onClick={() => {
+                          setDeletingId(tx.$id);
+                        }}
+                        className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-red-50 text-red-700 hover:bg-red-100 transition-colors flex items-center gap-1 cursor-pointer"
                       >
-                        <td className="p-3.5 font-mono text-slate-500">
-                          {tx.date}
-                        </td>
-                        <td className="p-3.5">
-                          <span
-                            className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-md ${
-                              tx.type === "income"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {tx.type}
-                          </span>
-                        </td>
-                        <td className="p-3.5 font-semibold text-slate-900">
-                          {getCategoryLabel(tx.category, locale)}
-                        </td>
-                        <td className="p-3.5 text-slate-500 max-w-xs truncate">
-                          {tx.description || "-"}
-                        </td>
-                        <td className="p-3.5 text-right font-mono text-slate-600">
-                          ₹{tx.promised_amount?.toLocaleString("en-IN") || 0}
-                        </td>
-                        <td className="p-3.5 text-right font-mono font-bold text-slate-900">
-                          ₹{tx.given_amount?.toLocaleString("en-IN") || 0}
-                        </td>
-                        <td className="p-3.5 text-center">
-                          {getStatusChip(tx.status)}
-                        </td>
-                        <td className="p-3.5 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <Link href={`/${locale}/canteen/${tx.$id}`}>
-                              <button className="px-2 py-1 text-xs font-semibold rounded-md bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors flex items-center gap-1">
-                                <Eye className="w-3 h-3" />
-                                <span>View</span>
-                              </button>
-                            </Link>
-                            <Link href={`/${locale}/canteen/${tx.$id}/edit`}>
-                              <button className="px-2 py-1 text-xs font-semibold rounded-md bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors flex items-center gap-1">
-                                <Edit className="w-3 h-3" />
-                                <span>Edit</span>
-                              </button>
-                            </Link>
-                            <button
-                              onClick={() => {
-                                setDeletingId(tx.$id);
-                              }}
-                              className="px-2 py-1 text-xs font-semibold rounded-md bg-red-50 text-red-700 hover:bg-red-100 transition-colors flex items-center gap-1"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              <span>Delete</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                        <Trash2 className="w-3 h-3" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  ),
+                },
+              ]}
+              data={filtered}
+              keyExtractor={(tx) => tx.$id}
+              isLoading={isLoading}
+              emptyText="No matching transactions found."
+              ariaLabel="Canteen transactions table"
+            />
           </CardContent>
         </Card>
       </div>
