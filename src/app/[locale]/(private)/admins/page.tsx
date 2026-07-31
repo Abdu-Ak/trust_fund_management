@@ -37,7 +37,9 @@ export default function AdminsPage() {
             <ShieldAlert className="w-8 h-8" />
           </div>
         </div>
-        <h2 className="text-base font-bold text-slate-900">Access Restricted</h2>
+        <h2 className="text-base font-bold text-slate-900">
+          Access Restricted
+        </h2>
         <p className="text-xs text-slate-500">
           Only Superadmins can view and manage system admin accounts.
         </p>
@@ -168,8 +170,8 @@ export default function AdminsPage() {
         </Button>
       </div>
 
-      {/* Admin Users Table Card */}
-      <Card className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+      {/* Admin Users Responsive View (Desktop Table + Mobile Cards) */}
+      <Card className="border border-slate-200/80 rounded-2xl  overflow-hidden md:bg-white md:border md:border-slate-200/80 border-none bg-transparent shadow-none md:shadow-xs p-0">
         <CardContent className="p-0">
           <DataTable
             columns={columns}
@@ -178,6 +180,86 @@ export default function AdminsPage() {
             isLoading={isLoading}
             emptyText="No admin accounts found"
             ariaLabel="Admin accounts table"
+            mobileCardRender={(adm) => (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-800 font-bold flex items-center justify-center text-sm uppercase border border-slate-200/80 shrink-0">
+                      {adm.name.charAt(0)}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold text-slate-900 truncate">
+                        {adm.name}
+                      </h3>
+                      <p className="text-xs text-slate-500 font-mono truncate">
+                        {adm.email}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex items-center text-[10px] uppercase font-bold px-2.5 py-1 rounded-full shrink-0 ${
+                      adm.status === "active"
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                        : "bg-slate-100 text-slate-600 border border-slate-200/60"
+                    }`}
+                  >
+                    {adm.status}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-400 font-medium text-[11px]">
+                      Role:
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${
+                        adm.role === "superadmin"
+                          ? "bg-purple-50 text-purple-700 border border-purple-200/60"
+                          : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                      }`}
+                    >
+                      {adm.role === "superadmin" ? (
+                        <ShieldCheck className="w-3 h-3 text-purple-600" />
+                      ) : (
+                        <Shield className="w-3 h-3 text-emerald-600" />
+                      )}
+                      <span>{adm.role}</span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {adm.role === "superadmin" ? (
+                      <span className="text-[11px] font-medium text-slate-400 italic">
+                        Protected
+                      </span>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setEditingAdmin(adm)}
+                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-slate-200/80 transition-colors flex items-center gap-1 cursor-pointer"
+                        >
+                          <Pencil className="w-3 h-3 text-slate-500" />
+                          <span>Edit</span>
+                        </button>
+                        {adm.email !== user?.email && (
+                          <button
+                            type="button"
+                            onClick={() => setDeletingAdmin(adm)}
+                            disabled={deleteAdminMutation.isPending}
+                            className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-200/80 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3 h-3 text-red-600" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
           />
         </CardContent>
       </Card>
