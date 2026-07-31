@@ -13,8 +13,6 @@ import {
   CardHeader,
   CardContent,
   Input,
-  Tabs,
-  Tab,
   Skeleton,
 } from "@heroui/react";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -114,18 +112,30 @@ export default function EditTransactionPage({
 
       <Card className="bg-white border border-slate-200 rounded-lg shadow-2xs p-2">
         <CardHeader className="px-6 pt-5 pb-3 border-b border-slate-100">
-          <Tabs
-            selectedKey={type}
-            onSelectionChange={(key) => setType(key as TransactionType)}
-            className="w-full flex gap-2"
-          >
-            <Tab id="income" className="px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors">
+          <div className="flex items-center gap-1 p-1 bg-slate-100/80 rounded-xl border border-slate-200/60 w-fit">
+            <button
+              type="button"
+              onClick={() => setType("income")}
+              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                type === "income"
+                  ? "bg-white text-emerald-700 shadow-2xs font-bold"
+                  : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
               {t("incomeTitle")}
-            </Tab>
-            <Tab id="expense" className="px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors">
+            </button>
+            <button
+              type="button"
+              onClick={() => setType("expense")}
+              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                type === "expense"
+                  ? "bg-white text-amber-700 shadow-2xs font-bold"
+                  : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
               {t("expenseTitle")}
-            </Tab>
-          </Tabs>
+            </button>
+          </div>
         </CardHeader>
 
         <CardContent className="p-6 space-y-5">
