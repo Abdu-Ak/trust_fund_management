@@ -65,10 +65,10 @@ export function CustomSelect<T extends string | number = string>({
           type="button"
           disabled={disabled}
           onClick={() => setIsOpen((prev) => !prev)}
-          className={`w-full bg-slate-50 hover:bg-slate-100/80 border text-slate-900 text-xs rounded-xl px-3.5 py-2.5 flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`w-full h-10 bg-white hover:bg-slate-50/50 border text-slate-900 text-xs rounded-xl px-3.5 flex items-center justify-between transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-none ${
             error
-              ? "border-red-300 focus:ring-red-500/20 focus:border-red-500"
-              : "border-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+              ? "border-red-300 focus:ring-2 focus:ring-red-500/20 focus:border-red-500"
+              : "border-slate-200 hover:border-slate-300 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
           }`}
         >
           <div className="flex items-center gap-2 truncate">
