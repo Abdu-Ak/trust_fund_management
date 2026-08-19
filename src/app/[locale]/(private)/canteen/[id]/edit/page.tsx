@@ -7,6 +7,7 @@ import {
   useCanteenTransaction,
   useUpdateTransaction,
 } from "@/hooks/useCanteen";
+import { useAuth } from "@/context/AuthContext";
 import { CanteenTransactionForm } from "@/components/canteen/CanteenTransactionForm";
 import { CanteenTransactionFormData } from "@/schemas/canteen";
 import { Skeleton } from "@heroui/react";
@@ -21,9 +22,11 @@ export default function EditTransactionPage({
   const router = useRouter();
   const t = useTranslations("canteen");
   const currentLocale = (locale as "en" | "ml") || "en";
+  const { user } = useAuth();
 
   const { data: tx, isLoading } = useCanteenTransaction(id);
   const updateMutation = useUpdateTransaction();
+
 
   if (isLoading) {
     return (
@@ -55,7 +58,8 @@ export default function EditTransactionPage({
           given_amount: Number(data.given_amount) || 0,
           fiscal_year: Number(data.fiscal_year) || 2026,
         },
-        editorName: "Admin User",
+        editorName: user?.name || user?.email || "Admin User",
+
       });
       router.push(`/${currentLocale}/canteen/${tx.$id}`);
     } catch {

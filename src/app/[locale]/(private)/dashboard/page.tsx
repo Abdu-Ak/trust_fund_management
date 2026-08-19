@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
-import { useCanteenTransactions } from "@/hooks/useCanteen";
+import { useCanteenTransactions, useAvailableYears } from "@/hooks/useCanteen";
 import { getCategoryLabel } from "@/lib/canteen";
 import { Card, CardContent, Skeleton } from "@heroui/react";
 import {
@@ -16,10 +16,13 @@ import {
 } from "lucide-react";
 
 export default function DashboardPage() {
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
+  const currentYear = new Date().getFullYear();
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const t = useTranslations("dashboard");
   const locale = useLocale() as "en" | "ml";
 
+  const { data: availableYears = [], isLoading: yearsLoading } =
+    useAvailableYears();
   const { data: transactions = [], isLoading } =
     useCanteenTransactions(selectedYear);
 
@@ -67,18 +70,24 @@ export default function DashboardPage() {
 
         <div className="flex items-center gap-3">
           <div className="w-36">
-            <select
-              value={selectedYear}
-              onChange={(e) =>
-                setSelectedYear(Number(e.target.value) || 2026)
-              }
-              aria-label={t("filterYear")}
-              className="w-full bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-600 transition-colors cursor-pointer shadow-2xs font-medium"
-            >
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
-            </select>
+            {yearsLoading ? (
+              <Skeleton className="h-8 w-full rounded-lg bg-slate-100" />
+            ) : (
+              <select
+                value={selectedYear}
+                onChange={(e) =>
+                  setSelectedYear(Number(e.target.value) || currentYear)
+                }
+                aria-label={t("filterYear")}
+                className="w-full bg-white border border-slate-300 text-slate-800 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-600 transition-colors cursor-pointer shadow-2xs font-medium"
+              >
+                {availableYears.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <Link href={`/${locale}/canteen/new`}>

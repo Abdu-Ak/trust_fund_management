@@ -9,8 +9,11 @@ import {
 import { ID } from "appwrite";
 import {
   CanteenTransaction,
+  HistoryEntry,
   computeStatus,
 } from "@/lib/canteen";
+
+
 
 export function useCanteenTransactions(fiscalYear?: number) {
   return useQuery({
@@ -69,12 +72,19 @@ export function useCreateTransaction() {
       payload: Omit<
         CanteenTransaction,
         "$id" | "$createdAt" | "$updatedAt" | "status" | "history"
-      >,
+      > & { editorName?: string },
     ): Promise<CanteenTransaction> => {
       const status = computeStatus(
         payload.promised_amount,
         payload.given_amount,
       );
+
+      const initialHistory: HistoryEntry = {
+        userId: payload.created_by || "unknown",
+        userName: payload.editorName || payload.created_by || "Admin User",
+        action: "created",
+        timestamp: new Date().toISOString(),
+      };
 
       const row = await tablesDB.createRow({
         databaseId: APPWRITE_DATABASE_ID,
@@ -88,6 +98,7 @@ export function useCreateTransaction() {
           promised_amount: payload.promised_amount,
           given_amount: payload.given_amount,
           status: status,
+          history: [JSON.stringify(initialHistory)],
           created_by: payload.created_by || "Admin User",
           fiscal_year: payload.fiscal_year || 2026,
         },
@@ -101,6 +112,7 @@ export function useCreateTransaction() {
   });
 }
 
+
 export function useUpdateTransaction() {
   const queryClient = useQueryClient();
 
@@ -108,6 +120,7 @@ export function useUpdateTransaction() {
     mutationFn: async ({
       id,
       updates,
+      editorName,
     }: {
       id: string;
       updates: Partial<CanteenTransaction>;
@@ -116,6 +129,35 @@ export function useUpdateTransaction() {
       const promised = updates.promised_amount ?? 0;
       const given = updates.given_amount ?? 0;
       const status = computeStatus(promised, given);
+
+      // Fetch the current row to get existing history
+      let existingHistory: string[] = [];
+      try {
+        const current = await tablesDB.getRow({
+          databaseId: APPWRITE_DATABASE_ID,
+          tableId: CANTEEN_TABLE_ID,
+          rowId: id,
+        });
+        const currentTx = current as unknown as CanteenTransaction;
+        existingHistory = currentTx.history || [];
+      } catch {
+        // If fetch fails, start fresh history
+        existingHistory = [];
+      }
+
+      // Build and append the new history entry
+      const newEntry: HistoryEntry = {
+        userId: editorName || "unknown",
+        userName: editorName || "Admin User",
+        action: "updated",
+        timestamp: new Date().toISOString(),
+        changes: Object.fromEntries(
+          Object.entries(updates)
+            .filter(([k]) => !k.startsWith("$"))
+            .map(([k, v]) => [k, { from: undefined, to: v }]),
+        ),
+      };
+      const updatedHistory = [...existingHistory, JSON.stringify(newEntry)];
 
       const updateData: Record<string, unknown> = {};
       if (updates.type !== undefined) updateData.type = updates.type;
@@ -129,6 +171,7 @@ export function useUpdateTransaction() {
       if (updates.fiscal_year !== undefined)
         updateData.fiscal_year = updates.fiscal_year;
       updateData.status = status;
+      updateData.history = updatedHistory;
 
       const row = await tablesDB.updateRow({
         databaseId: APPWRITE_DATABASE_ID,
@@ -148,6 +191,7 @@ export function useUpdateTransaction() {
   });
 }
 
+
 export function useDeleteTransaction() {
   const queryClient = useQueryClient();
 
@@ -165,4 +209,43 @@ export function useDeleteTransaction() {
   });
 }
 
+/**
+ * Returns a sorted (descending) list of fiscal years available for selection.
+ * Merges:
+ *  1. Years that actually appear in the DB (fiscal_year column of canteen_transactions)
+ *  2. A sliding window of ±2 years around the current calendar year
+ * This ensures the selector always shows recent years even if the DB is empty,
+ * and never hides a year that has real data.
+ */
+export function useAvailableYears() {
+  return useQuery({
+    queryKey: ["canteen_available_years"],
+    queryFn: async (): Promise<number[]> => {
+      const currentYear = new Date().getFullYear();
+      // Sliding window: current year + 2 future, 2 past
+      const windowYears = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
+
+      if (!APPWRITE_DATABASE_ID || !CANTEEN_TABLE_ID) {
+        return windowYears.sort((a, b) => b - a);
+      }
+
+      try {
+        const res = await tablesDB.listRows({
+          databaseId: APPWRITE_DATABASE_ID,
+          tableId: CANTEEN_TABLE_ID,
+        });
+        const docs = (res.rows || []) as unknown as CanteenTransaction[];
+        const dbYears = docs
+          .map((d) => d.fiscal_year)
+          .filter((y): y is number => typeof y === "number" && !isNaN(y));
+
+        const merged = Array.from(new Set([...windowYears, ...dbYears]));
+        return merged.sort((a, b) => b - a); // descending — most recent first
+      } catch {
+        return windowYears.sort((a, b) => b - a);
+      }
+    },
+    staleTime: 5 * 60 * 1000, // 5 min — years don't change often
+  });
+}
 

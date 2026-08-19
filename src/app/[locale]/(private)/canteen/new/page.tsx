@@ -3,6 +3,7 @@
 import { useRouter, useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCreateTransaction } from "@/hooks/useCanteen";
+import { useAuth } from "@/context/AuthContext";
 import { CanteenTransactionForm } from "@/components/canteen/CanteenTransactionForm";
 import { CanteenTransactionFormData } from "@/schemas/canteen";
 import { ArrowLeft } from "lucide-react";
@@ -12,6 +13,7 @@ export default function NewTransactionPage() {
   const params = useParams();
   const locale = (params.locale as string) || "en";
   const t = useTranslations("canteen");
+  const { user } = useAuth();
 
   const createMutation = useCreateTransaction();
 
@@ -24,7 +26,8 @@ export default function NewTransactionPage() {
         date: data.date,
         promised_amount: Number(data.promised_amount) || 0,
         given_amount: Number(data.given_amount) || 0,
-        created_by: "Admin User",
+        created_by: user?.$id || "unknown",
+        editorName: user?.name || user?.email || "Admin User",
         fiscal_year: Number(data.fiscal_year) || 2026,
       });
       router.push(`/${locale}/canteen`);
@@ -32,6 +35,7 @@ export default function NewTransactionPage() {
       alert("Failed to create transaction");
     }
   };
+
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-12">
