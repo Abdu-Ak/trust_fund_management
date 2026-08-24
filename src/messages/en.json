@@ -71,7 +71,17 @@
     "historyEntries": "entries",
     "actionCreated": "created",
     "actionUpdated": "updated",
-    "systemUser": "System"
+    "systemUser": "System",
+    "changedFrom": "changed from",
+    "changedTo": "to",
+    "fieldType": "type",
+    "fieldCategory": "category",
+    "fieldDescription": "description",
+    "fieldDate": "date",
+    "fieldPromisedAmount": "promised amount",
+    "fieldGivenAmount": "given amount",
+    "fieldFiscalYear": "fiscal year",
+    "fieldStatus": "status"
   },
   "categories": {
     "annual_offer": "Annual Offer",

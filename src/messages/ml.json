@@ -71,7 +71,17 @@
     "historyEntries": "എൻട്രികൾ",
     "actionCreated": "സൃഷ്ടിച്ചു",
     "actionUpdated": "അപ്ഡേറ്റ് ചെയ്തു",
-    "systemUser": "സിസ്റ്റം"
+    "systemUser": "സിസ്റ്റം",
+    "changedFrom": "മാറ്റിയത്",
+    "changedTo": "ആക്കി",
+    "fieldType": "തരം",
+    "fieldCategory": "വിഭാഗം",
+    "fieldDescription": "വിവരണം",
+    "fieldDate": "തീയതി",
+    "fieldPromisedAmount": "വാഗ്ദത്ത തുക",
+    "fieldGivenAmount": "നൽകിയ തുക",
+    "fieldFiscalYear": "സാമ്പത്തിക വർഷം",
+    "fieldStatus": "നില"
   },
   "categories": {
     "annual_offer": "വാർഷിക OFFER",

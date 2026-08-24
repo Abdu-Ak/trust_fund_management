@@ -332,27 +332,31 @@ export default function TransactionDetailPage({
                         </span>
                       </div>
 
-                      {/* Changed fields list */}
+                      {/* Changed fields — plain text summary */}
                       {entry.changes &&
-                        Object.keys(entry.changes).length > 0 && (
-                          <div className="border-t border-slate-100 pt-2 space-y-1">
-                            {Object.entries(entry.changes).map(
-                              ([field, diff]) => (
-                                <div
-                                  key={field}
-                                  className="flex items-center gap-2 text-[10px]"
-                                >
-                                  <span className="font-medium text-slate-500 capitalize min-w-[90px]">
-                                    {field.replace(/_/g, " ")}
-                                  </span>
-                                  <span className="text-slate-700 font-mono truncate">
-                                    {String(diff.to ?? "—")}
-                                  </span>
-                                </div>
-                              ),
-                            )}
-                          </div>
-                        )}
+                        Object.keys(entry.changes).length > 0 && (() => {
+                          const fieldLabelMap: Record<string, string> = {
+                            type: t("fieldType"),
+                            category: t("fieldCategory"),
+                            description: t("fieldDescription"),
+                            date: t("fieldDate"),
+                            promised_amount: t("fieldPromisedAmount"),
+                            given_amount: t("fieldGivenAmount"),
+                            fiscal_year: t("fieldFiscalYear"),
+                            status: t("fieldStatus"),
+                          };
+                          return (
+                            <p className="border-t border-slate-100 pt-2 text-[10px] text-slate-500 leading-relaxed">
+                              {Object.entries(entry.changes)
+                                .map(([field, diff]) => {
+                                  const label = fieldLabelMap[field] ?? field.replace(/_/g, " ");
+                                  return `${label} ${t("changedFrom")} "${String(diff.from ?? "—")}" ${t("changedTo")} "${String(diff.to ?? "—")}"`;
+                                })
+                                .join(", ")}
+                              .
+                            </p>
+                          );
+                        })()}
                     </div>
                   </div>
                 );

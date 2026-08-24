@@ -145,42 +145,53 @@ export function useUpdateTransaction() {
     mutationFn: async ({
       id,
       updates,
+      editorId,
       editorName,
     }: {
       id: string;
       updates: Partial<CanteenTransaction>;
+      editorId?: string;
       editorName?: string;
     }): Promise<CanteenTransaction> => {
       const promised = updates.promised_amount ?? 0;
       const given = updates.given_amount ?? 0;
       const status = computeStatus(promised, given);
 
-      // Fetch the current row to get existing history
+      // Fetch the current row to get existing history AND the old field values for the diff
       let existingHistory: string[] = [];
+      let currentTx: CanteenTransaction | null = null;
       try {
         const current = await tablesDB.getRow({
           databaseId: APPWRITE_DATABASE_ID,
           tableId: CANTEEN_TABLE_ID,
           rowId: id,
         });
-        const currentTx = current as unknown as CanteenTransaction;
+        currentTx = current as unknown as CanteenTransaction;
         existingHistory = currentTx.history || [];
       } catch {
         // If fetch fails, start fresh history
         existingHistory = [];
       }
 
+      // Build change diff — only include fields that actually changed
+      const changes: Record<string, { from: unknown; to: unknown }> = {};
+      for (const [k, v] of Object.entries(updates)) {
+        if (k.startsWith("$")) continue;
+        const from = currentTx ? (currentTx as unknown as Record<string, unknown>)[k] : undefined;
+        // Skip if we couldn't fetch the previous value — can't confirm a real change
+        if (from === undefined || from === null) continue;
+        // Skip if value is identical (no real change)
+        if (String(from) === String(v)) continue;
+        changes[k] = { from, to: v };
+      }
+
       // Build and append the new history entry
       const newEntry: HistoryEntry = {
-        userId: editorName || "unknown",
+        userId: editorId || editorName || "unknown",
         userName: editorName || "Admin User",
         action: "updated",
         timestamp: new Date().toISOString(),
-        changes: Object.fromEntries(
-          Object.entries(updates)
-            .filter(([k]) => !k.startsWith("$"))
-            .map(([k, v]) => [k, { from: undefined, to: v }]),
-        ),
+        changes,
       };
       const updatedHistory = [...existingHistory, JSON.stringify(newEntry)];
 

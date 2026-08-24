@@ -47,19 +47,27 @@ export default function EditTransactionPage({
 
   const handleSubmit = async (data: CanteenTransactionFormData) => {
     try {
+      // Build diff — only include fields that actually changed
+      const changedFields: Partial<CanteenTransaction> = {};
+      if (data.type !== tx.type) changedFields.type = data.type;
+      if (data.category !== tx.category) changedFields.category = data.category;
+      if ((data.description || "") !== (tx.description || "")) changedFields.description = data.description || "";
+      if (data.date !== tx.date) changedFields.date = data.date;
+      if (Number(data.promised_amount) !== tx.promised_amount) changedFields.promised_amount = Number(data.promised_amount) || 0;
+      if (Number(data.given_amount) !== tx.given_amount) changedFields.given_amount = Number(data.given_amount) || 0;
+      if (Number(data.fiscal_year) !== tx.fiscal_year) changedFields.fiscal_year = Number(data.fiscal_year) || 2026;
+
+      // Always include amounts together so status is recomputed correctly
+      if (changedFields.promised_amount !== undefined && changedFields.given_amount === undefined)
+        changedFields.given_amount = tx.given_amount;
+      if (changedFields.given_amount !== undefined && changedFields.promised_amount === undefined)
+        changedFields.promised_amount = tx.promised_amount;
+
       await updateMutation.mutateAsync({
         id: tx.$id,
-        updates: {
-          type: data.type,
-          category: data.category,
-          description: data.description || "",
-          date: data.date,
-          promised_amount: Number(data.promised_amount) || 0,
-          given_amount: Number(data.given_amount) || 0,
-          fiscal_year: Number(data.fiscal_year) || 2026,
-        },
+        updates: changedFields,
+        editorId: user?.$id,
         editorName: user?.name || user?.email || "Admin User",
-
       });
       router.push(`/${currentLocale}/canteen/${tx.$id}`);
     } catch {
