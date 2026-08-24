@@ -55,13 +55,13 @@ export default function TransactionDetailPage({
             <AlertCircle className="w-8 h-8" />
           </div>
         </div>
-        <h2 className="text-lg font-bold text-slate-900">Record Not Found</h2>
+        <h2 className="text-lg font-bold text-slate-900">{t("recordNotFound")}</h2>
         <p className="text-xs text-slate-500">
-          The requested transaction ID does not exist or may have been deleted.
+          {t("recordNotFoundDesc")}
         </p>
         <Link href={`/${currentLocale}/canteen`}>
           <button className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2 rounded-xl text-xs transition-colors shadow-xs">
-            Return to Canteen
+            {t("returnToCanteen")}
           </button>
         </Link>
       </div>
@@ -90,7 +90,7 @@ export default function TransactionDetailPage({
           className="text-slate-600 hover:text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-2xs hover:bg-slate-50 transition-colors flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back</span>
+          <span>{t("back")}</span>
         </button>
 
         <Link href={`/${currentLocale}/canteen/${tx.$id}/edit`}>
@@ -206,7 +206,7 @@ export default function TransactionDetailPage({
               <span
                 className={`text-[10px] block font-semibold uppercase tracking-wide ${overdueAmount > 0 ? "text-red-500" : "text-slate-400"}`}
               >
-                Overdue
+                {t("overdueLabel")}
               </span>
               <span
                 className={`text-base font-bold font-mono ${overdueAmount > 0 ? "text-red-600" : "text-slate-400"}`}
@@ -217,7 +217,7 @@ export default function TransactionDetailPage({
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
               <span className="text-[10px] text-slate-400 block font-semibold uppercase tracking-wide">
-                Collection
+                {t("collectionLabel")}
               </span>
               <span className="text-base font-bold font-mono text-slate-800">
                 {progressPct.toFixed(0)}%
@@ -229,9 +229,9 @@ export default function TransactionDetailPage({
           {tx.promised_amount > 0 && (
             <div className="space-y-2">
               <div className="flex justify-between text-[11px] font-medium text-slate-500">
-                <span>Payment Progress</span>
+                <span>{t("paymentProgress")}</span>
                 <span>
-                  ₹{(tx.given_amount || 0).toLocaleString("en-IN")} of ₹
+                  ₹{(tx.given_amount || 0).toLocaleString("en-IN")} {t("amountOf")} ₹
                   {tx.promised_amount.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -263,7 +263,7 @@ export default function TransactionDetailPage({
             {historyEntries.length > 0 && (
               <span className="ml-auto text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                 {historyEntries.length}{" "}
-                {historyEntries.length === 1 ? "entry" : "entries"}
+                {historyEntries.length === 1 ? t("historyEntry") : t("historyEntries")}
               </span>
             )}
           </h2>
@@ -306,7 +306,7 @@ export default function TransactionDetailPage({
                             {(entry.userName || "?").charAt(0)}
                           </div>
                           <span className="font-semibold text-slate-900">
-                            {entry.userName || "System"}
+                            {entry.userName || t("systemUser")}
                           </span>
                           <span
                             className={`text-[9px] uppercase font-bold px-2 py-0.5 rounded-full ${
@@ -317,7 +317,11 @@ export default function TransactionDetailPage({
                                   : "bg-red-100 text-red-700"
                             }`}
                           >
-                            {entry.action}
+                            {entry.action === "created"
+                              ? t("actionCreated")
+                              : entry.action === "updated"
+                                ? t("actionUpdated")
+                                : entry.action}
                           </span>
                         </div>
                         <span className="text-[10px] text-slate-400 font-mono shrink-0">

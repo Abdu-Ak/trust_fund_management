@@ -86,23 +86,48 @@ export function useCreateTransaction() {
         timestamp: new Date().toISOString(),
       };
 
-      const row = await tablesDB.createRow({
-        databaseId: APPWRITE_DATABASE_ID,
-        tableId: CANTEEN_TABLE_ID,
-        rowId: ID.unique(),
-        data: {
-          type: payload.type,
-          category: payload.category,
-          description: payload.description || "",
-          date: payload.date,
-          promised_amount: payload.promised_amount,
-          given_amount: payload.given_amount,
-          status: status,
-          history: [JSON.stringify(initialHistory)],
-          created_by: payload.created_by || "Admin User",
-          fiscal_year: payload.fiscal_year || 2026,
-        },
-      });
+      const baseData = {
+        type: payload.type,
+        category: payload.category,
+        description: payload.description || "",
+        date: payload.date,
+        promised_amount: payload.promised_amount,
+        given_amount: payload.given_amount,
+        status: status,
+        created_by: payload.created_by || "Admin User",
+        fiscal_year: payload.fiscal_year || 2026,
+      };
+
+      let row: unknown;
+      try {
+        // Attempt with history column; fails gracefully if column doesn't exist in Appwrite schema
+        row = await tablesDB.createRow({
+          databaseId: APPWRITE_DATABASE_ID,
+          tableId: CANTEEN_TABLE_ID,
+          rowId: ID.unique(),
+          data: { ...baseData, history: [JSON.stringify(initialHistory)] },
+        });
+      } catch (createErr: unknown) {
+        const isSchemaErr =
+          typeof createErr === "object" &&
+          createErr !== null &&
+          ((createErr as { code?: number }).code === 400 ||
+            (createErr as { type?: string }).type === "row_invalid_structure");
+        if (isSchemaErr) {
+          // Retry without history — column may not exist in Appwrite yet
+          console.warn(
+            "history column missing in Appwrite schema — creating row without history",
+          );
+          row = await tablesDB.createRow({
+            databaseId: APPWRITE_DATABASE_ID,
+            tableId: CANTEEN_TABLE_ID,
+            rowId: ID.unique(),
+            data: baseData,
+          });
+        } else {
+          throw createErr;
+        }
+      }
 
       return row as unknown as CanteenTransaction;
     },
@@ -171,14 +196,37 @@ export function useUpdateTransaction() {
       if (updates.fiscal_year !== undefined)
         updateData.fiscal_year = updates.fiscal_year;
       updateData.status = status;
-      updateData.history = updatedHistory;
 
-      const row = await tablesDB.updateRow({
-        databaseId: APPWRITE_DATABASE_ID,
-        tableId: CANTEEN_TABLE_ID,
-        rowId: id,
-        data: updateData,
-      });
+      let row: unknown;
+      try {
+        // Attempt with history column
+        const dataWithHistory = { ...updateData, history: updatedHistory };
+        row = await tablesDB.updateRow({
+          databaseId: APPWRITE_DATABASE_ID,
+          tableId: CANTEEN_TABLE_ID,
+          rowId: id,
+          data: dataWithHistory,
+        });
+      } catch (updateErr: unknown) {
+        const isSchemaErr =
+          typeof updateErr === "object" &&
+          updateErr !== null &&
+          ((updateErr as { code?: number }).code === 400 ||
+            (updateErr as { type?: string }).type === "row_invalid_structure");
+        if (isSchemaErr) {
+          console.warn(
+            "history column missing in Appwrite schema — updating row without history",
+          );
+          row = await tablesDB.updateRow({
+            databaseId: APPWRITE_DATABASE_ID,
+            tableId: CANTEEN_TABLE_ID,
+            rowId: id,
+            data: updateData,
+          });
+        } else {
+          throw updateErr;
+        }
+      }
 
       return row as unknown as CanteenTransaction;
     },

@@ -58,7 +58,20 @@
     "cancel": "Cancel",
     "saving": "Saving...",
     "createdBy": "Created by",
-    "on": "on"
+    "on": "on",
+    "back": "Back",
+    "recordNotFound": "Record Not Found",
+    "recordNotFoundDesc": "The requested transaction ID does not exist or may have been deleted.",
+    "returnToCanteen": "Return to Canteen",
+    "overdueLabel": "Overdue",
+    "collectionLabel": "Collection",
+    "paymentProgress": "Payment Progress",
+    "amountOf": "of",
+    "historyEntry": "entry",
+    "historyEntries": "entries",
+    "actionCreated": "created",
+    "actionUpdated": "updated",
+    "systemUser": "System"
   },
   "categories": {
     "annual_offer": "Annual Offer",
